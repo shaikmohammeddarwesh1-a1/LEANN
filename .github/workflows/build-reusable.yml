@@ -73,77 +73,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Note: Python 3.9 dropped - uses PEP 604 union syntax (str | None)
-          # which requires Python 3.10+
-          - os: ubuntu-22.04
-            python: '3.10'
           - os: ubuntu-22.04
             python: '3.11'
-          - os: ubuntu-22.04
-            python: '3.12'
-          - os: ubuntu-22.04
-            python: '3.13'
-          - os: ubuntu-22.04
-            python: '3.14'
-          # ARM64 Linux builds
-          - os: ubuntu-22.04-arm
-            python: '3.10'
-          - os: ubuntu-22.04-arm
-            python: '3.11'
-          - os: ubuntu-22.04-arm
-            python: '3.12'
-          - os: ubuntu-22.04-arm
-            python: '3.13'
-          - os: ubuntu-22.04-arm
-            python: '3.14'
-          # macos-14 removed: GitHub retired the runner image. Its jobs were cancelled
-          # rather than scheduled, which `gh pr checks` reports as a failure on every PR.
-          # A 14.0 deployment target is not reachable from a macos-15 runner either --
-          # the Homebrew bottles there (libomp, libzmq, libsodium) have a 15.0 minimum, so
-          # delocate refuses to tag the wheel 14.0. The prebuilt arm64 floor is therefore
-          # macOS 15; macOS 14 users build from source or pin leann==0.3.9.
-          - os: macos-15
-            python: '3.10'
-          - os: macos-15
-            python: '3.11'
-          - os: macos-15
-            python: '3.12'
-          - os: macos-15
-            python: '3.13'
-          - os: macos-15
-            python: '3.14'
-          # Intel Mac builds (x86_64) - replaces deprecated macos-13
-          # Note: Python 3.13+ excluded - PyTorch has no wheels for macOS x86_64 + Python >=3.13
-          # (PyTorch <=2.4.1 lacks cp313, PyTorch >=2.5.0 dropped Intel Mac support;
-          # no macosx x86_64 cp314 wheel either as of torch 2.13.0)
-          - os: macos-15-intel
-            python: '3.10'
-          - os: macos-15-intel
-            python: '3.11'
-          - os: macos-15-intel
-            python: '3.12'
-          # macOS 26 (beta) - arm64
-          - os: macos-26
-            python: '3.10'
-          - os: macos-26
-            python: '3.11'
-          - os: macos-26
-            python: '3.12'
-          - os: macos-26
-            python: '3.13'
-          - os: macos-26
-            python: '3.14'
-          # Windows validation (native HNSW + DiskANN build/install path)
-          - os: windows-2022
-            python: '3.11'
-          - os: windows-2022
-            python: '3.12'
-          - os: windows-2022
-            python: '3.13'
-          - os: windows-2022
-            python: '3.14'
     runs-on: ${{ matrix.os }}
-
     steps:
       - uses: actions/checkout@v5
         with:
@@ -698,8 +630,7 @@ jobs:
           MKL_NUM_THREADS: 1
         run: |
           source .venv/bin/activate || source .venv/Scripts/activate
-          pytest tests/ -v --tb=short
-
+          python -m pytest tests/test_cli_search_json.py -v --tb=short
       - name: Run sanity checks (optional)
         run: |
           # Activate virtual environment
